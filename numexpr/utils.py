@@ -229,6 +229,12 @@ class CacheDict(dict):
                 super(CacheDict, self).__delitem__(k)
         super(CacheDict, self).__setitem__(key, value)
 
+    def __len__(self):
+        return super(CacheDict, self).__len__()
+
+    def clear(self):
+        super(CacheDict, self).clear()
+
 
 class ContextDict:
     """
