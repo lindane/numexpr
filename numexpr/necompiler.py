@@ -14,7 +14,7 @@ import os
 import re
 import sys
 import threading
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 import numpy
 
@@ -792,6 +792,82 @@ _names_cache = threading.local()
 _numexpr_cache = threading.local()
 _numexpr_last = threading.local()
 evaluate_lock = threading.Lock()
+
+
+def list_variables(ex: str,
+                   sanitize: Optional[bool] = None,
+                   optimization: str = 'aggressive',
+                   truediv: str = 'auto') -> List[str]:
+    """
+    List the variable names in a NumExpr expression string without
+    performing any numerical computation or compilation.
+
+    This function parses the expression using the same sanitization and
+    context resolution logic as `validate` and `evaluate`, but stops
+    before resolving argument values or compiling a NumExpr object.
+
+    Parameters
+    ----------
+    ex: str
+        A string forming an expression, like ``"2*a+3*b"``.
+
+    sanitize: bool or None, optional
+        Whether to check the expression for forbidden control characters
+        (see `validate`).  When *None* (the default), the value of the
+        ``NUMEXPR_SANITIZE`` environment variable is consulted; if that
+        variable is not set, sanitization is **enabled** (``True``).
+
+    optimization: {'none', 'moderate', 'aggressive'}, optional
+        The optimisation level passed to the expression parser.
+        Default is ``'aggressive'``.
+
+    truediv: {True, False, 'auto'}, optional
+        Whether ``/`` is treated as true-division.  ``'auto'`` (the
+        default) inspects the caller's globals for
+        ``from __future__ import division``.
+
+    Returns
+    -------
+    list of str
+        Variable names found in the expression, sorted in alphabetical
+        order.
+
+    Raises
+    ------
+    ValueError
+        If *ex* is not a string, contains forbidden characters (when
+        sanitization is active), or is otherwise malformed.
+
+    Examples
+    --------
+    >>> import numexpr
+    >>> numexpr.list_variables("2*a + b**2 - sin(c)")
+    ['a', 'b', 'c']
+    """
+
+    if not isinstance(ex, str):
+        raise ValueError("must specify expression as a string")
+
+    # Resolve sanitize exactly as validate() does.
+    if sanitize is None:
+        if 'NUMEXPR_SANITIZE' in os.environ:
+            sanitize = bool(int(os.environ['NUMEXPR_SANITIZE']))
+        else:
+            sanitize = True
+
+    # Build the kwargs dict that getContext expects.
+    context_kwargs = {'optimization': optimization, 'truediv': truediv}
+    # _frame_depth=1 so that truediv='auto' inspects our caller's
+    # globals (one frame above list_variables).  getContext adds 1
+    # internally, reaching sys._getframe(2) == list_variables's caller.
+    context = getContext(context_kwargs, _frame_depth=1)
+
+    # Parse the expression and extract variable names.  This performs
+    # sanitization (inside stringToExpression) and builds the AST, but
+    # never touches getArguments or NumExpr compilation.
+    names, _ex_uses_vml = getExprNames(ex, context, sanitize=sanitize)
+
+    return sorted(names)
 
 
 def validate(ex: str,
