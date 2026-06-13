@@ -1052,3 +1052,41 @@ def re_evaluate(local_dict: Optional[Dict] = None,
     kwargs = _numexpr_last.l['kwargs']
     # with evaluate_lock:
     return compiled_ex(*args, **kwargs)
+
+
+def list_variables(ex, sanitize=None, optimization='aggressive', truediv='auto'):
+    """Return the variable names referenced in expression *ex*, sorted
+    alphabetically, without compiling or executing the expression.
+
+    Parameters
+    ----------
+    ex : str
+        Expression string, e.g. ``"2*a + 3*b"``.
+    sanitize : bool or None
+        If ``None`` (default), defaults to ``True`` unless the environment
+        variable ``NUMEXPR_SANITIZE=0`` is set — the same behaviour as
+        `validate`.
+    optimization : str
+        One of ``'none'``, ``'moderate'``, ``'aggressive'`` (default).
+    truediv : {'auto', True, False}
+        Division behaviour.  ``'auto'`` inspects the caller's
+        ``__future__`` imports.
+
+    Returns
+    -------
+    list[str]
+        Variable names in alphabetical order.
+    """
+    if not isinstance(ex, str):
+        raise ValueError("must specify expression as a string")
+
+    if sanitize is None:
+        if 'NUMEXPR_SANITIZE' in os.environ:
+            sanitize = bool(int(os.environ['NUMEXPR_SANITIZE']))
+        else:
+            sanitize = True
+
+    context = getContext({'optimization': optimization, 'truediv': truediv},
+                         _frame_depth=1)
+    names, _ = getExprNames(ex, context, sanitize=sanitize)
+    return names
