@@ -794,6 +794,21 @@ _numexpr_last = threading.local()
 evaluate_lock = threading.Lock()
 
 
+def clear_caches():
+    """Clear all thread-local caches used by evaluate/validate.
+
+    Clears _names_cache, _numexpr_cache, and _numexpr_last for the
+    current thread if they have been initialized.  Safe to call even
+    when no caches exist yet.
+    """
+    if hasattr(_names_cache, 'c'):
+        _names_cache.c.clear()
+    if hasattr(_numexpr_cache, 'c'):
+        _numexpr_cache.c.clear()
+    if hasattr(_numexpr_last, 'l'):
+        _numexpr_last.l.clear()
+
+
 def validate(ex: str,
              local_dict: Optional[Dict] = None,
              global_dict: Optional[Dict] = None,
