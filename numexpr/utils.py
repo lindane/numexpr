@@ -118,6 +118,24 @@ def get_num_threads():
     """
     return _get_num_threads()
 
+def threading_info():
+    """
+    Return a dict summarizing the current threading configuration.
+
+    Keys always present: 'ncores', 'nthreads', 'max_threads'.
+    When VML is available: 'vml_num_threads' and 'vml_version' hold live values;
+    otherwise they are None.
+    """
+    info = {
+        'ncores': detect_number_of_cores(),
+        'nthreads': get_num_threads(),
+        'max_threads': MAX_THREADS,
+        'vml_num_threads': get_vml_num_threads() if use_vml else None,
+        'vml_version': get_vml_version() if use_vml else None,
+    }
+    return info
+
+
 def _init_num_threads():
     """
     Detects the environment variable 'NUMEXPR_MAX_THREADS' to set the threadpool
