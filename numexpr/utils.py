@@ -211,6 +211,37 @@ def detect_number_of_threads():
     return nthreads
 
 
+def threading_info():
+    """
+    Return a dict summarising the current threading configuration.
+
+    Keys always present:
+        ncores        - number of detected CPU cores
+        nthreads      - number of threads currently in use by numexpr
+        max_threads   - upper bound on threads (MAX_THREADS)
+
+    Keys present when VML is available (``use_vml`` is True):
+        vml_num_threads - thread count used for VML operations
+        vml_version     - version string of the VML/MKL library
+
+    When VML is *not* available those two keys are included but set to None.
+    """
+    info = {
+        'ncores': detect_number_of_cores(),
+        'nthreads': get_num_threads(),
+        'max_threads': MAX_THREADS,
+    }
+
+    if use_vml:
+        info['vml_num_threads'] = get_vml_num_threads()
+        info['vml_version'] = get_vml_version()
+    else:
+        info['vml_num_threads'] = None
+        info['vml_version'] = None
+
+    return info
+
+
 class CacheDict(dict):
     """
     A dictionary that prevents itself from growing too much.
