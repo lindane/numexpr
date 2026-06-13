@@ -70,6 +70,16 @@ def get_optimization():
     return _context.get('optimization', 'none')
 
 
+def set_optimization(level):
+    if level not in ('none', 'moderate', 'aggressive'):
+        raise ValueError(
+            "optimization must be one of 'none', 'moderate', 'aggressive', "
+            "not %r" % level)
+    old = _context.get('optimization', 'none')
+    _context.optimization = level
+    return old
+
+
 # helper functions for creating __magic__ methods
 def ophelper(f):
     def func(*args):
