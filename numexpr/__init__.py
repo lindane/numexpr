@@ -29,8 +29,8 @@ is_cpu_amd_intel = False # DEPRECATION WARNING: WILL BE REMOVED IN FUTURE RELEAS
 # to improve import times.
 
 from numexpr.expressions import E
-from numexpr.necompiler import (NumExpr, disassemble, evaluate, re_evaluate,
-                                validate)
+from numexpr.necompiler import (NumExpr, clear_caches, disassemble, evaluate,
+                                re_evaluate, validate)
 from numexpr.utils import (_init_num_threads, detect_number_of_cores,
                            detect_number_of_threads, get_num_threads,
                            get_vml_version, set_num_threads,

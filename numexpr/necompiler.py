@@ -1052,3 +1052,26 @@ def re_evaluate(local_dict: Optional[Dict] = None,
     kwargs = _numexpr_last.l['kwargs']
     # with evaluate_lock:
     return compiled_ex(*args, **kwargs)
+
+def clear_caches() -> None:
+    """
+    Clear the expression caches for the current thread.
+
+    This releases references held by the three thread-local caches used
+    internally by `validate` / `evaluate`:
+
+    * ``_names_cache``  – parsed variable names and VML-usage flags
+    * ``_numexpr_cache`` – compiled ``NumExpr`` objects
+    * ``_numexpr_last``  – the most recently compiled expression used by
+      ``re_evaluate``
+
+    Calling this function is safe even when no expression has been evaluated
+    yet in the current thread; caches that have not been initialized are
+    simply skipped.
+    """
+    if hasattr(_names_cache, 'c'):
+        _names_cache.c.clear()
+    if hasattr(_numexpr_cache, 'c'):
+        _numexpr_cache.c.clear()
+    if hasattr(_numexpr_last, 'l'):
+        _numexpr_last.l.clear()
