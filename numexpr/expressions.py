@@ -70,6 +70,35 @@ def get_optimization():
     return _context.get('optimization', 'none')
 
 
+def set_optimization(level):
+    """Set the thread-local optimization level.
+
+    Parameters
+    ----------
+    level : str
+        Must be one of 'none', 'moderate', or 'aggressive'.
+
+    Returns
+    -------
+    str
+        The previous optimization level (defaults to 'none' if unset).
+
+    Raises
+    ------
+    ValueError
+        If *level* is not one of the three accepted values.
+    """
+    _valid_levels = ('none', 'moderate', 'aggressive')
+    if level not in _valid_levels:
+        raise ValueError(
+            "optimization level must be one of %s, got %r"
+            % (', '.join(repr(v) for v in _valid_levels), level)
+        )
+    old = get_optimization()
+    _context.optimization = level
+    return old
+
+
 # helper functions for creating __magic__ methods
 def ophelper(f):
     def func(*args):
